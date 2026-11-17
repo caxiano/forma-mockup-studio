@@ -41,7 +41,7 @@ export function useEditor() {
   async function upload(file: File, type: 'background' | 'art') {
     if (!file.type.startsWith('image/')) { setError('Escolha um arquivo de imagem válido.'); return; }
     if (file.size > 25 * 1024 * 1024) { setError('A imagem deve ter até 25 MB.'); return; }
-    const url = URL.createObjectURL(file);
+    const url = await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(file);});
     try {
       const image = await FabricImage.fromURL(url); const canvas = canvasRef.current; if (!canvas) return;
       if (type === 'background') {
@@ -50,7 +50,7 @@ export function useEditor() {
         canvas.backgroundImage = image; setBackgroundName(file.name);
       } else { image.scaleToWidth(350); image.set({ left: 325, top: 350 }); canvas.add(image); canvas.setActiveObject(image); }
       canvas.requestRenderAll(); setError(''); save();
-    } catch { setError('Não foi possível abrir esta imagem. Tente PNG, JPG ou WebP.'); } finally { URL.revokeObjectURL(url); }
+    } catch { setError('Não foi possível abrir esta imagem. Tente PNG, JPG ou WebP.'); }
   }
   function update(properties: Record<string, unknown>) { if (!selected) return; selected.set(properties); canvasRef.current?.requestRenderAll(); save(); }
   function addText() { const text = new Textbox('Seu texto aqui', { left: 320, top: 470, width: 380, fontSize: 52, fontFamily: 'Arial', fill: '#39432e', textAlign: 'center' }); canvasRef.current?.add(text); canvasRef.current?.setActiveObject(text); save(); }
