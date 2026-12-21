@@ -5,8 +5,25 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      # Vite e o plugin React só funcionam em par: o plugin 6 exige Vite 8.
+      # Separados, cada PR nasce com build vermelho; juntos, o CI testa o par real.
+      vite-toolchain:
+        patterns:
+          - "vite"
+          - "@vitejs/*"
+      # Atualizações miúdas chegam num PR só, em vez de um por biblioteca.
+      minor-e-patch:
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      actions-minor-e-patch:
+        update-types:
+          - "minor"
+          - "patch"
